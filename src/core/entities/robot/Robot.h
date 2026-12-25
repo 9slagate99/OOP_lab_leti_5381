@@ -23,7 +23,7 @@ public:
 
     Team GetTeam() const { return team_; }
     const Stats& GetStats() const { return stats_; }
-
+    Stats& GetStats() { return stats_; }
     bool IsAlive() const { return stats_.IsAlive(); }
 
     void TakeDamage(int damage);
@@ -54,6 +54,9 @@ public:
     void ApplyCellStatuses(Cell& cell);
     const std::vector<std::unique_ptr<Status>>& GetStatuses() const;
     int GetTotalShieldValue() const;
+
+    void RestoreFullEnergy();
+    void ClearStatuses();
 
 private:
     static const int kEnergyRestorePerTurn = 5;

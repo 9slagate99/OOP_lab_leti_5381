@@ -17,8 +17,12 @@ public:
     std::vector<Robot*> GetAllRobots() const;
     std::vector<Robot*> GetTeam(Team team) const;
     Robot* FindRobotAt(Position position) const;
+    bool MoveRobot(Robot& robot, Position direction, Field& field);
 
-    void MoveRobot(Robot& robot, Position direction, Field& field);
+    std::unique_ptr<Robot> ExtractRobot(Robot* robot);
+    void AddRobot(std::unique_ptr<Robot> robot);
+    void Clear();
+    int GetRobotCount() const;
 
 private:
     static const int kMoveEnergyCost = 1;

@@ -68,3 +68,31 @@ void Stats::RankUp() {
     max_en_ += kRankEnergyBonus;
     en_ = max_en_;
 }
+
+void Stats::SetHealth(int hp) {
+    if (hp < 0 || hp > max_hp_) {
+        throw std::invalid_argument("HP must be between 0 and max_hp");
+    }
+    hp_ = hp;
+}
+
+void Stats::SetEnergy(int en) {
+    if (en < 0 || en > max_en_) {
+        throw std::invalid_argument("Energy must be between 0 and max_en");
+    }
+    en_ = en;
+}
+
+void Stats::SetExperience(int exp) {
+    if (exp < 0) {
+        throw std::invalid_argument("Experience cannot be negative");
+    }
+    exp_ = exp;
+}
+
+void Stats::SetRank(int rank) {
+    if (rank < 1) {
+        throw std::invalid_argument("Rank must be at least 1");
+    }
+    rank_ = rank;
+}

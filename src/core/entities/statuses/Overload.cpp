@@ -41,3 +41,11 @@ void Overload::MergeWith(Status& /*other*/) {}
 void Overload::Consume() {
     consumed_ = true;
 }
+
+std::vector<int> Overload::GetSaveParams() const { return {consumed_ ? 1 : 0}; }
+
+bool Overload::LoadFromParams(const std::vector<int>& params) {
+    if (params.size() != 1 || (params[0] != 0 && params[0] != 1)) return false;
+    consumed_ = params[0] != 0;
+    return true;
+}

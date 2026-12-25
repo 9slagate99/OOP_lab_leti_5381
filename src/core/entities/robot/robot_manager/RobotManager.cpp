@@ -34,22 +34,38 @@ Robot* RobotManager::FindRobotAt(Position position) const {
     return nullptr;
 }
 
-void RobotManager::MoveRobot(Robot& robot, Position direction, Field& field) {
-    if (!robot.IsAlive()) return;
-    if (!robot.CanMove()) return;
-
+bool RobotManager::MoveRobot(Robot& robot, Position direction, Field& field) {
+    if (!robot.IsAlive() || !robot.CanMove()) return false;
     Position current = robot.GetPosition();
     Position next(current.GetX() + direction.GetX(), current.GetY() + direction.GetY());
-
-    if (!field.IsValidPosition(next) || !field.IsPassable(next)) return;
+    if (!field.IsValidPosition(next) || !field.IsPassable(next)) return false;
 
     Robot* target = FindRobotAt(next);
     if (target != nullptr) {
         robot.Interact(*target);
-        return;
+        return true;
     }
 
     robot.SpendEnergy(kMoveEnergyCost);
     robot.SetPosition(next);
     robot.ApplyCellStatuses(field.GetCell(next));
+    return true;
 }
+
+std::unique_ptr<Robot> RobotManager::ExtractRobot(Robot* robot) {
+    for (auto it = robots_.begin(); it != robots_.end(); ++it) {
+        if (it->get() == robot) {
+            std::unique_ptr<Robot> extracted = std::move(*it);
+            robots_.erase(it);
+            return extracted;
+        }
+    }
+    return nullptr;
+}
+
+void RobotManager::AddRobot(std::unique_ptr<Robot> robot) {
+    if (robot) robots_.push_back(std::move(robot));
+}
+
+void RobotManager::Clear() { robots_.clear(); }
+int RobotManager::GetRobotCount() const { return robots_.size(); }

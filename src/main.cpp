@@ -1,8 +1,6 @@
-#include "core/game/Game.h"
+#include "core/app/Application.h"
 
 int main() {
-    Game game(10, 10);
-    game.Run();
-
-    return 0;
+    Application app;
+    return app.Run();
 }

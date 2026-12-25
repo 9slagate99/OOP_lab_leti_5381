@@ -43,3 +43,11 @@ void Slowdown::MergeWith(Status& other) {
         ++duration_;
     }
 }
+
+std::vector<int> Slowdown::GetSaveParams() const { return {duration_}; }
+
+bool Slowdown::LoadFromParams(const std::vector<int>& params) {
+    if (params.size() != 1 || params[0] <= 0) return false;
+    duration_ = params[0];
+    return true;
+}

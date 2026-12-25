@@ -61,6 +61,18 @@ void Healing::Upgrade() {
 }
 
 std::string Healing::GetUpgradeDescription() const {
-    return "heal +" + std::to_string(kHealBonus) +
+    return "heal + " + std::to_string(kHealBonus) +
            " (current: " + std::to_string(heal_amount_) + ")";
+}
+
+std::vector<int> Healing::GetSaveParams() const {
+    return {heal_amount_, upgrade_count_};
+}
+
+bool Healing::LoadFromParams(const std::vector<int>& params) {
+    if (params.size() != 2 || params[0] <= 0) return false;
+    if (params[1] < 0 || params[1] > kMaxUpgrades) return false;
+    heal_amount_ = params[0];
+    upgrade_count_ = params[1];
+    return true;
 }

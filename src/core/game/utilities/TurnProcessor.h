@@ -1,9 +1,13 @@
 #ifndef TURN_PROCESSOR_H_
 #define TURN_PROCESSOR_H_
 
-#include "core/game/utilities/AbilityUser.h"
+#include "core/entities/statuses/StatusFactory.h"
+#include "core/game/settings/GameSettings.h"
+#include "core/game/utilities/AbilityCommandHandler.h"
 #include "core/game/utilities/BotAI.h"
-#include "core/game/utilities/RankUpMenu.h"
+#include "core/input/CommandType.h"
+#include "core/input/InputSystem.h"
+#include "core/menus/RankUpMenu.h"
 
 class Field;
 class Robot;
@@ -13,22 +17,29 @@ class Position;
 
 class TurnProcessor {
 public:
+    enum class Result {
+        TurnCompleted,
+        MenuRequested,
+        SaveRequested,
+        LoadRequested
+    };
+
     TurnProcessor();
 
-    bool ProcessPlayerTurn(Field& field, RobotManager& manager,
-                           Robot& player, Renderer& renderer,
-                           bool& is_game_over);
-
+    Result ProcessPlayerTurn(Field& field, RobotManager& manager, Robot& player,
+                             Renderer& renderer, InputSystem& input_system,
+                             const GameSettings& settings);
     void ProcessBotTurns(RobotManager& manager, Robot& player, Field& field);
-    void ProcessTurnEnd(RobotManager& manager);
+    void ProcessTurnEnd(RobotManager& manager, Robot& player, const GameSettings& settings);
 
 private:
-    bool ReadSingleCharCommand(char& out_command);
+    Position GetDirectionForCommand(CommandType type) const;
     Position GetRandomDirection() const;
 
-    AbilityUser ability_user_;
+    AbilityCommandHandler ability_handler_;
     RankUpMenu rank_up_menu_;
     BotAI bot_ai_;
+    StatusFactory status_factory_;
 };
 
 #endif

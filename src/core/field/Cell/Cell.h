@@ -1,6 +1,7 @@
 #ifndef CELL_H_
 #define CELL_H_
 
+#include <cstdlib>
 #include <memory>
 #include <vector>
 
@@ -14,11 +15,11 @@ public:
     bool IsPassable() const { return is_passable_; }
     bool IsDiscovered() const { return is_discovered_; }
     void Discover() { is_discovered_ = true; }
+    void SetDiscovered(bool discovered) { is_discovered_ = discovered; }
+    void SetPassable(bool passable) { is_passable_ = passable; }
 
     void AddStatus(std::unique_ptr<Status> status) {
-        if (status) {
-            statuses_.push_back(std::move(status));
-        }
+        if (status) statuses_.push_back(std::move(status));
     }
 
     std::unique_ptr<Status> RemoveRandomStatus() {
@@ -31,6 +32,8 @@ public:
 
     bool HasStatuses() const { return !statuses_.empty(); }
     int GetStatusCount() const { return statuses_.size(); }
+    const std::vector<std::unique_ptr<Status>>& GetStatuses() const { return statuses_; }
+    void ClearStatuses() { statuses_.clear(); }
 
 private:
     bool is_passable_;

@@ -24,7 +24,10 @@ public:
     bool IsInSight(Position center, Position target, int radius) const;
     void DiscoverArea(Position center, int radius);
 
+    void Reset(int width, int height);
+
 private:
+    void InitializeGrid();
     int width_;
     int height_;
     std::vector<std::vector<Cell>> grid_;

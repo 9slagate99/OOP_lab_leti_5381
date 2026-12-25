@@ -46,3 +46,14 @@ void Burning::MergeWith(Status& other) {
         duration_ += other_burning.duration_;
     }
 }
+
+std::vector<int> Burning::GetSaveParams() const {
+    return {duration_, damage_per_turn_};
+}
+
+bool Burning::LoadFromParams(const std::vector<int>& params) {
+    if (params.size() != 2 || params[0] <= 0 || params[1] <= 0) return false;
+    duration_ = params[0];
+    damage_per_turn_ = params[1];
+    return true;
+}

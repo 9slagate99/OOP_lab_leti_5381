@@ -71,6 +71,20 @@ void AreaStrike::Upgrade() {
 }
 
 std::string AreaStrike::GetUpgradeDescription() const {
-    return "radius +" + std::to_string(kRadiusBonus) +
+    return "radius + " + std::to_string(kRadiusBonus) +
            " (current: " + std::to_string(radius_) + ")";
+}
+
+std::vector<int> AreaStrike::GetSaveParams() const {
+    return {radius_, damage_, upgrade_count_};
+}
+
+bool AreaStrike::LoadFromParams(const std::vector<int>& params) {
+    if (params.size() != 3) return false;
+    if (params[0] < 1 || params[1] <= 0) return false;
+    if (params[2] < 0 || params[2] > kMaxUpgrades) return false;
+    radius_ = params[0];
+    damage_ = params[1];
+    upgrade_count_ = params[2];
+    return true;
 }

@@ -74,6 +74,18 @@ void LongStrike::Upgrade() {
 }
 
 std::string LongStrike::GetUpgradeDescription() const {
-    return "damage +" + std::to_string(kDamageBonus) +
+    return "damage + " + std::to_string(kDamageBonus) +
            " (current: " + std::to_string(damage_) + ")";
+}
+
+std::vector<int> LongStrike::GetSaveParams() const {
+    return {damage_, upgrade_count_};
+}
+
+bool LongStrike::LoadFromParams(const std::vector<int>& params) {
+    if (params.size() != 2 || params[0] <= 0) return false;
+    if (params[1] < 0 || params[1] > kMaxUpgrades) return false;
+    damage_ = params[0];
+    upgrade_count_ = params[1];
+    return true;
 }

@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 class Robot;
 class Field;
@@ -27,6 +28,8 @@ public:
     virtual bool CanUpgrade() const = 0;
     virtual void Upgrade() = 0;
     virtual std::string GetUpgradeDescription() const = 0;
+    virtual std::vector<int> GetSaveParams() const = 0;
+    virtual bool LoadFromParams(const std::vector<int>& params) = 0;
 };
 
 #endif

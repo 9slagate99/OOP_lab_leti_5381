@@ -23,9 +23,13 @@ public:
     int GainExperience(int amount); 
     int GetExperienceReward() const;
 
+    void SetHealth(int hp);
+    void SetEnergy(int en);
+    void SetExperience(int exp);
+    void SetRank(int rank);
+
 private:
     void RankUp();
-    static const int kExpPerRank = 50;
     static const int kRankHealthBonus = 10;
     static const int kRankAttackBonus = 5;
     static const int kRankHealBonus = 5;
