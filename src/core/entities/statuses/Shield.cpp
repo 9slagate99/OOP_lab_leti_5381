@@ -49,3 +49,11 @@ void Shield::MergeWith(Status& other) {
         shield_value_ += other_shield.shield_value_;
     }
 }
+
+std::vector<int> Shield::GetSaveParams() const { return {shield_value_}; }
+
+bool Shield::LoadFromParams(const std::vector<int>& params) {
+    if (params.size() != 1 || params[0] <= 0) return false;
+    shield_value_ = params[0];
+    return true;
+}

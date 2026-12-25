@@ -2,6 +2,7 @@
 #define STATUS_H_
 
 #include <string>
+#include <vector>
 
 class Robot;
 
@@ -19,6 +20,8 @@ public:
     virtual bool IsExpired() const = 0;
     virtual bool CanMergeWith(const Status& other) const = 0;
     virtual void MergeWith(Status& other) = 0;
+    virtual std::vector<int> GetSaveParams() const = 0;
+    virtual bool LoadFromParams(const std::vector<int>& params) = 0;
 };
 
 #endif

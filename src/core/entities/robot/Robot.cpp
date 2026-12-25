@@ -188,3 +188,11 @@ int Robot::GetTotalShieldValue() const {
     }
     return total;
 }
+
+void Robot::RestoreFullEnergy() {
+    stats_.RestoreEnergy(stats_.GetMaxEnergy());
+}
+
+void Robot::ClearStatuses() {
+    statuses_.clear();
+}

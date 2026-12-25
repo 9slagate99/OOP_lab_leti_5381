@@ -1,6 +1,7 @@
 #include "core/game/utilities/BotAI.h"
 
 #include <cstdlib>
+#include <utility>
 #include <vector>
 
 #include "core/entities/robot/Robot.h"

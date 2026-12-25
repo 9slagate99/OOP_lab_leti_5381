@@ -17,7 +17,8 @@ public:
     virtual bool IsExpired() const override;
     virtual bool CanMergeWith(const Status& other) const override;
     virtual void MergeWith(Status& other) override;
-
+    virtual std::vector<int> GetSaveParams() const override;
+    virtual bool LoadFromParams(const std::vector<int>& params) override;
     void Consume();
 
 private:

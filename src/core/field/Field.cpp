@@ -11,6 +11,11 @@ Field::Field(int width, int height)
         height < kMinSize || height > kMaxSize) {
         throw std::invalid_argument("Field size out of bounds");
     }
+    InitializeGrid();
+}
+
+void Field::InitializeGrid() {
+    grid_.clear();
     grid_.resize(width_);
     for (auto& row : grid_) {
         row.resize(height_);
@@ -64,4 +69,14 @@ void Field::DiscoverArea(Position center, int radius) {
             grid_[x][y].Discover();
         }
     }
+}
+
+void Field::Reset(int width, int height) {
+    if (width < kMinSize || width > kMaxSize ||
+        height < kMinSize || height > kMaxSize) {
+        throw std::invalid_argument("Field size out of bounds");
+    }
+    width_ = width;
+    height_ = height;
+    InitializeGrid();
 }

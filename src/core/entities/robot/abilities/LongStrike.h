@@ -20,7 +20,8 @@ public:
     virtual bool CanUpgrade() const override;
     virtual void Upgrade() override;
     virtual std::string GetUpgradeDescription() const override;
-
+    virtual std::vector<int> GetSaveParams() const override;
+    virtual bool LoadFromParams(const std::vector<int>& params) override;
 private:
     static const int kRadius = 3;
     static const int kEnergyCost = 15;

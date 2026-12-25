@@ -6,14 +6,23 @@
 class Robot;
 class Field;
 class RobotManager;
+class Position;
 
 class AbilityUser {
 public:
-    void TryUseAbility(Robot& robot, std::size_t ability_index,
-                       Field& field, RobotManager& manager);
+    enum class Result {
+        Success,
+        NoAbilities,
+        InvalidIndex,
+        NotEnoughEnergy,
+        InvalidTarget,
+        Blocked
+    };
 
-private:
-    bool ReadCoordinates(int& x, int& y);
+    Result CheckUsable(const Robot& robot, std::size_t ability_index) const;
+    bool RequiresTarget(const Robot& robot, std::size_t ability_index) const;
+    Result Use(Robot& robot, std::size_t ability_index, const Position& target,
+               Field& field, RobotManager& manager) const;
 };
 
 #endif

@@ -1,9 +1,6 @@
 #include "core/game/utilities/TurnProcessor.h"
 
 #include <cstdlib>
-#include <iostream>
-#include <limits>
-#include <string>
 #include <vector>
 
 #include "core/entities/robot/Robot.h"
@@ -13,61 +10,62 @@
 #include "renderer/Renderer.h"
 
 TurnProcessor::TurnProcessor()
-    : ability_user_(), rank_up_menu_(), bot_ai_() {}
+    : ability_handler_(), rank_up_menu_(), bot_ai_(), status_factory_() {}
 
-bool TurnProcessor::ProcessPlayerTurn(Field& field, RobotManager& manager,
-                                      Robot& player, Renderer& renderer,
-                                      bool& is_game_over) {
-    bool turn_ended = false;
-    while (!turn_ended && !is_game_over) {
+TurnProcessor::Result TurnProcessor::ProcessPlayerTurn(Field& field, RobotManager& manager,
+                                                       Robot& player, Renderer& renderer,
+                                                       InputSystem& input_system,
+                                                       const GameSettings& settings) {
+    const bool one_ability_per_turn = settings.HasModifier(GameModifier::OneAbilityPerTurn);
+    const bool allow_upgrades = !settings.HasModifier(GameModifier::NoAbilityUpgrades);
+    bool ability_used = false;
+    while (true) {
+        field.DiscoverArea(player.GetPosition(), player.GetStats().GetSightRange());
         renderer.Render(field, manager, player);
-        std::cout << "Action (w/a/s/d: move, 1-4: ability, r: display mode, e: end turn, q: quit): ";
+        renderer.PrintPrompt("Action: ");
+        Command command = input_system.ReadCommand();
 
-        char input = 0;
-        while (!ReadSingleCharCommand(input)) {
-            if (std::cin.eof()) {
-                is_game_over = true;
-                return false;
-            }
-            std::cout << "Action (w/a/s/d: move, 1-4: ability, r: display mode, e: end turn, q: quit): ";
+        switch (command.GetType()) {
+            case CommandType::Quit:
+                return Result::MenuRequested;
+            case CommandType::SaveGame:
+                return Result::SaveRequested;
+            case CommandType::LoadGame:
+                return Result::LoadRequested;
+            case CommandType::EndTurn:
+                return Result::TurnCompleted;
+            case CommandType::CycleDisplay:
+                renderer.CycleDisplayMode();
+                break;
+            case CommandType::UseAbility:
+                if (one_ability_per_turn && ability_used) {
+                    renderer.PrintMessage("Error: only one ability can be used per turn.");
+                    break;
+                }
+                if (ability_handler_.Handle(player, command.GetAbilityIndex(), field, manager,
+                                            input_system, renderer)) {
+                    ability_used = true;
+                }
+                rank_up_menu_.ProcessPendingRankUps(player, input_system, renderer,
+                                                    allow_upgrades);
+                break;
+            case CommandType::MoveUp:
+            case CommandType::MoveDown:
+            case CommandType::MoveLeft:
+            case CommandType::MoveRight:
+                if (manager.MoveRobot(player, GetDirectionForCommand(command.GetType()),
+                                      field)) {
+                    rank_up_menu_.ProcessPendingRankUps(player, input_system, renderer,
+                                                        allow_upgrades);
+                    return Result::TurnCompleted;
+                }
+                renderer.PrintMessage("Error: you cannot move there.");
+                break;
+            case CommandType::Invalid:
+                renderer.PrintMessage("Error: unknown command.");
+                break;
         }
-
-        if (input == 'q') {
-            is_game_over = true;
-            return false;
-        }
-        if (input == 'e') {
-            turn_ended = true;
-            continue;
-        }
-        if (input == 'r') {
-            renderer.CycleDisplayMode();
-            continue;
-        }
-
-        if (input >= '1' && input <= '4') {
-            std::size_t ability_index = static_cast<std::size_t>(input - '1');
-            ability_user_.TryUseAbility(player, ability_index, field, manager);
-            rank_up_menu_.ProcessPendingRankUps(player);
-            continue;
-        }
-
-        Position direction(0, 0);
-        switch (input) {
-            case 'w': direction = Position(0, -1); break;
-            case 's': direction = Position(0, 1); break;
-            case 'a': direction = Position(-1, 0); break;
-            case 'd': direction = Position(1, 0); break;
-            default:
-                std::cout << "Error: unknown command '" << input << "'.\n";
-                continue;
-        }
-
-        manager.MoveRobot(player, direction, field);
-        rank_up_menu_.ProcessPendingRankUps(player);
-        turn_ended = true;
     }
-    return true;
 }
 
 void TurnProcessor::ProcessBotTurns(RobotManager& manager, Robot& player, Field& field) {
@@ -83,28 +81,24 @@ void TurnProcessor::ProcessBotTurns(RobotManager& manager, Robot& player, Field&
     }
 }
 
-void TurnProcessor::ProcessTurnEnd(RobotManager& manager) {
+void TurnProcessor::ProcessTurnEnd(RobotManager& manager, Robot& player,
+                                   const GameSettings& settings) {
     for (Robot* robot : manager.GetAllRobots()) {
-        if (robot->IsAlive()) {
-            robot->OnTurnEnd();
-        }
+        if (robot->IsAlive()) robot->OnTurnEnd();
+    }
+    if (player.IsAlive() && settings.HasModifier(GameModifier::RandomStatusEachTurn)) {
+        player.AddStatus(status_factory_.CreateRandom());
     }
 }
 
-bool TurnProcessor::ReadSingleCharCommand(char& out_command) {
-    std::string line;
-    if (!std::getline(std::cin, line)) {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return false;
+Position TurnProcessor::GetDirectionForCommand(CommandType type) const {
+    switch (type) {
+        case CommandType::MoveUp: return Position(0, -1);
+        case CommandType::MoveDown: return Position(0, 1);
+        case CommandType::MoveLeft: return Position(-1, 0);
+        case CommandType::MoveRight: return Position(1, 0);
+        default: return Position(0, 0);
     }
-    if (line.size() != 1) {
-        std::cout << "Error: expected exactly one character, got "
-                  << line.size() << ".\n";
-        return false;
-    }
-    out_command = line[0];
-    return true;
 }
 
 Position TurnProcessor::GetRandomDirection() const {

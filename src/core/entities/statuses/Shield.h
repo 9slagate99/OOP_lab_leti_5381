@@ -19,7 +19,8 @@ public:
     virtual void MergeWith(Status& other) override;
 
     int GetShieldValue() const { return shield_value_; }
-
+    virtual std::vector<int> GetSaveParams() const override;
+    virtual bool LoadFromParams(const std::vector<int>& params) override;
 private:
     int shield_value_;
 };

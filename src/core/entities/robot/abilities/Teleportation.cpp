@@ -69,3 +69,15 @@ std::string Teleportation::GetUpgradeDescription() const {
     return "cost -" + std::to_string(kEnergyReduction) +
            " (current: " + std::to_string(energy_cost_) + ")";
 }
+
+std::vector<int> Teleportation::GetSaveParams() const {
+    return {energy_cost_, upgrade_count_};
+}
+
+bool Teleportation::LoadFromParams(const std::vector<int>& params) {
+    if (params.size() != 2 || params[0] < kMinEnergyCost) return false;
+    if (params[1] < 0 || params[1] > kMaxUpgrades) return false;
+    energy_cost_ = params[0];
+    upgrade_count_ = params[1];
+    return true;
+}
